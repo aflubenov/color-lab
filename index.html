@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Color Lab</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <section class="panel">
+        <h1>Color Lab</h1>
+        <h2 id="harmonies-label">Harmonies</h2>
+        <div id="harmonies" role="group" aria-labelledby="harmonies-label"></div>
+        <p id="hint"></p>
+        <ul id="swatches" aria-label="Harmony colors"></ul>
+        <button id="reset" type="button" hidden>Reset position</button>
+      </section>
+      <section class="stage" aria-label="Color wheel">
+        <div class="wheel">
+          <svg id="overlay" viewBox="-100 -100 200 200"></svg>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

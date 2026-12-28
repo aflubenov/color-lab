@@ -1,0 +1,215 @@
+/* Neutral grays only, so the interface doesn't tint how colors are perceived. */
+:root {
+  color-scheme: dark;
+  --bg: #1f1f1f;
+  --raised: #303030;
+  --line: #4a4a4a;
+  --text: #ededed;
+  --muted: #ababab;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  min-height: 100dvh;
+}
+
+.panel {
+  padding: 32px;
+  border-right: 1px solid var(--line);
+}
+
+h1 {
+  margin: 0 0 32px;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+#harmonies {
+  display: grid;
+  gap: 8px;
+}
+
+button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--muted);
+}
+
+button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+#hint {
+  margin: 20px 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+#swatches:empty {
+  display: none;
+}
+
+.chip {
+  display: block;
+  width: 60px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+}
+
+code {
+  font-size: 0.8rem;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  /* Pinned, so the wheel stays put when the panel's height changes. */
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.wheel {
+  width: min(100%, 100dvh - 64px, 820px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* White fading out over the hue ring equals HSV at full value; colorAt() relies on this. */
+  background:
+    radial-gradient(closest-side, #fff, #fff0),
+    conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+#overlay {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#overlay * {
+  vector-effect: non-scaling-stroke;
+}
+
+.guide {
+  fill: none;
+  stroke: #0006;
+  stroke-dasharray: 4 6;
+  pointer-events: none;
+}
+
+.body,
+.handle {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 32px;
+  pointer-events: all;
+}
+
+.halo,
+.outline {
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.halo {
+  fill: #0001;
+  stroke: #fff;
+  stroke-width: 6px;
+}
+
+.outline {
+  fill: none;
+  stroke: #111;
+  stroke-width: 2.5px;
+}
+
+.center {
+  fill: #111;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.handle {
+  stroke: #111;
+  stroke-width: 3px;
+}
+
+.body:focus-visible .outline,
+.handle:focus-visible {
+  stroke-width: 6px;
+}
+
+@media (max-width: 720px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  .stage {
+    order: -1;
+    position: static;
+    height: auto;
+    padding: 20px;
+  }
+
+  .panel {
+    padding: 20px;
+    border-right: 0;
+  }
+
+  #harmonies {
+    grid-template-columns: 1fr 1fr;
+  }
+}
