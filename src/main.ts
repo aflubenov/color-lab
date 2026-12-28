@@ -10,36 +10,19 @@ import {
   type Placement,
   type Point,
 } from "./harmony";
+import { setUpPhoto } from "./photo";
+import { SCALE, byId, draggable, onKeys, setPosition, svg } from "./wheel";
 
-const byId = <T extends Element>(id: string) => document.getElementById(id) as unknown as T;
 const harmonyButtons = byId<HTMLDivElement>("harmonies");
 const hint = byId<HTMLParagraphElement>("hint");
 const swatches = byId<HTMLUListElement>("swatches");
+const diagram = byId<SVGGElement>("diagram");
 const reset = byId<HTMLButtonElement>("reset");
-const overlay = byId<SVGSVGElement>("overlay");
-
-/** SVG units per wheel radius; matches the overlay's viewBox. */
-const SCALE = 100;
-
 const initialPlacement = (): Placement => ({ rotation: 0, center: { x: 0, y: 0 }, size: 0.7 });
 let placement = initialPlacement();
 let active: Harmony | null = null;
 /** Repositions the elements of the current diagram. */
 let update = () => {};
-
-function svg<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  attributes: Record<string, string | number>,
-): SVGElementTagNameMap[K] {
-  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  return element;
-}
-
-function setPosition(element: SVGCircleElement, p: Point) {
-  element.setAttribute("cx", String(p.x * SCALE));
-  element.setAttribute("cy", String(p.y * SCALE));
-}
 
 function moveTo(center: Point) {
   placement.center = clampCenter(center, placement.size);
@@ -54,44 +37,6 @@ function rotateTo(rotation: number) {
 function resizeTo(size: number) {
   placement.size = clampSize(size, placement.center);
   update();
-}
-
-function pointerPosition(event: PointerEvent): Point {
-  const box = overlay.getBoundingClientRect();
-  return {
-    x: ((event.clientX - box.left) / box.width) * 2 - 1,
-    y: ((event.clientY - box.top) / box.height) * 2 - 1,
-  };
-}
-
-/** `start` receives the grab point and returns the handler for later pointer positions. */
-function draggable(element: SVGElement, start: (from: Point) => (to: Point) => void) {
-  element.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || !event.isPrimary) return;
-    const onDrag = start(pointerPosition(event));
-    const drag = new AbortController();
-    const { signal } = drag;
-    element.setPointerCapture(event.pointerId);
-    element.classList.add("dragging");
-    element.addEventListener("pointermove", (e) => onDrag(pointerPosition(e)), { signal });
-    element.addEventListener(
-      "lostpointercapture",
-      () => {
-        element.classList.remove("dragging");
-        drag.abort();
-      },
-      { signal },
-    );
-  });
-}
-
-function onKeys(element: SVGElement, keys: Record<string, () => void>) {
-  element.addEventListener("keydown", (event) => {
-    const action = keys[event.key];
-    if (!action) return;
-    event.preventDefault();
-    action();
-  });
 }
 
 function drawDiagram(harmony: Harmony) {
@@ -119,7 +64,7 @@ function drawDiagram(harmony: Harmony) {
       "aria-valuemax": 360,
     }),
   );
-  overlay.replaceChildren(guide, body, ...handles);
+  diagram.replaceChildren(guide, body, ...handles);
 
   const swatchItems = harmony.nodes.map(() => {
     const item = document.createElement("li");
@@ -200,7 +145,7 @@ function select(harmony: Harmony | null) {
   } else {
     hint.textContent = "Pick a harmony to show it on the wheel.";
     update = () => {};
-    overlay.replaceChildren();
+    diagram.replaceChildren();
     swatches.replaceChildren();
   }
 }
@@ -220,3 +165,4 @@ reset.addEventListener("click", () => {
 });
 
 select(null);
+setUpPhoto();

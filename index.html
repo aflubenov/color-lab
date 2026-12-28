@@ -11,15 +11,31 @@
     <main>
       <section class="panel">
         <h1>Color Lab</h1>
-        <h2 id="harmonies-label">Harmonies</h2>
-        <div id="harmonies" role="group" aria-labelledby="harmonies-label"></div>
-        <p id="hint"></p>
-        <ul id="swatches" aria-label="Harmony colors"></ul>
-        <button id="reset" type="button" hidden>Reset position</button>
+        <!-- The shared name makes the browser keep only one section open at a time. -->
+        <details name="tools" open>
+          <summary><h2 id="harmonies-label">Color harmonies</h2></summary>
+          <div id="harmonies" role="group" aria-labelledby="harmonies-label"></div>
+          <p id="hint" class="hint"></p>
+          <ul id="swatches" aria-label="Harmony colors"></ul>
+          <button id="reset" type="button" hidden>Reset position</button>
+        </details>
+        <details name="tools">
+          <summary><h2>Photo colors</h2></summary>
+          <button id="photo-button" type="button">Upload photo</button>
+          <input id="photo-input" type="file" accept="image/*" hidden />
+          <p id="photo-hint" class="hint" role="status">
+            Get 6 random colors from a photo. It stays on your device.
+          </p>
+          <img id="photo-preview" alt="Your photo" hidden />
+          <ol id="photo-colors" aria-label="Photo colors"></ol>
+        </details>
       </section>
       <section class="stage" aria-label="Color wheel">
         <div class="wheel">
-          <svg id="overlay" viewBox="-100 -100 200 200"></svg>
+          <svg id="overlay" viewBox="-100 -100 200 200">
+            <g id="diagram"></g>
+            <g id="photo-dots"></g>
+          </svg>
         </div>
       </section>
     </main>

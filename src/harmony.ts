@@ -4,6 +4,8 @@ export interface Point {
   y: number;
 }
 
+export type Rgb = [r: number, g: number, b: number];
+
 export interface Harmony {
   id: string;
   name: string;
@@ -67,14 +69,31 @@ export function angleOf(p: Point): number {
   return (Math.atan2(p.x, -p.y) * 180) / Math.PI;
 }
 
-/** The wheel's color at a point: angle is hue, distance is saturation (HSV with value = 1). */
-export function colorAt(p: Point): string {
+/** HSV color at a point: angle is hue, distance is saturation. The wheel itself shows value = 1. */
+export function colorAt(p: Point, value = 1): string {
   const hue = (angleOf(p) + 360) % 360;
   const saturation = Math.min(1, Math.hypot(p.x, p.y));
   const channel = (n: number) => {
     const k = (n + hue / 60) % 6;
-    const value = 1 - saturation * Math.max(0, Math.min(k, 4 - k, 1));
-    return Math.round(value * 255).toString(16).padStart(2, "0");
+    const level = value * (1 - saturation * Math.max(0, Math.min(k, 4 - k, 1)));
+    return Math.round(level * 255).toString(16).padStart(2, "0");
   };
   return `#${channel(5)}${channel(3)}${channel(1)}`.toUpperCase();
+}
+
+/** Inverse of colorAt(), for channels 0-255. */
+export function locateColor([r, g, b]: Rgb): { point: Point; value: number } {
+  const max = Math.max(r, g, b);
+  const chroma = max - Math.min(r, g, b);
+  if (chroma === 0) return { point: { x: 0, y: 0 }, value: max / 255 };
+  let sector: number;
+  if (max === r) sector = (g - b) / chroma;
+  else if (max === g) sector = (b - r) / chroma + 2;
+  else sector = (r - g) / chroma + 4;
+  const rad = (sector * Math.PI) / 3;
+  const saturation = chroma / max;
+  return {
+    point: { x: saturation * Math.sin(rad), y: -saturation * Math.cos(rad) },
+    value: max / 255,
+  };
 }

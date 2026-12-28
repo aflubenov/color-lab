@@ -21,7 +21,7 @@ body {
 
 main {
   display: grid;
-  grid-template-columns: minmax(260px, 340px) 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: 100dvh;
 }
 
@@ -31,17 +31,62 @@ main {
 }
 
 h1 {
-  margin: 0 0 32px;
+  margin: 0 0 24px;
   font-size: 1.5rem;
 }
 
 h2 {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 1rem;
+}
+
+details {
+  border-top: 1px solid var(--line);
+}
+
+details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+details[open] {
+  padding-bottom: 24px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron: points down when closed, up when open. */
+summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+details[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+summary:hover::after {
+  border-color: var(--text);
 }
 
 #harmonies {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
 }
 
@@ -71,7 +116,7 @@ button[aria-pressed="true"] {
   outline-offset: 2px;
 }
 
-#hint {
+.hint {
   margin: 20px 0;
   color: var(--muted);
   line-height: 1.5;
@@ -100,6 +145,53 @@ button[aria-pressed="true"] {
 
 code {
   font-size: 0.8rem;
+}
+
+#photo-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+  border-radius: 4px;
+}
+
+#photo-preview[hidden] {
+  display: none;
+}
+
+#photo-colors {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#photo-colors li {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+#photo-colors input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
 }
 
 .stage {
@@ -141,7 +233,8 @@ code {
 }
 
 .body,
-.handle {
+.handle,
+.photo-dot {
   cursor: grab;
   touch-action: none;
   outline: none;
@@ -187,6 +280,43 @@ code {
   stroke-width: 3px;
 }
 
+.photo-dot circle {
+  stroke: #fff;
+  stroke-width: 3px;
+}
+
+.photo-dot .rim {
+  fill: none;
+  stroke: #111;
+  stroke-width: 6px;
+}
+
+.photo-dot text {
+  font-size: 6px;
+  font-weight: 600;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+}
+
+.photo-dot .dot-number {
+  text-anchor: middle;
+}
+
+/* --unit is the size of one screen pixel in SVG units, so labels stay readable on small wheels. */
+.photo-dot .dot-label {
+  font-size: calc(14px * var(--unit, 0.35));
+  fill: #111;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.photo-dot:focus-visible .rim {
+  stroke-width: 12px;
+}
+
 .body:focus-visible .outline,
 .handle:focus-visible {
   stroke-width: 6px;
@@ -207,9 +337,5 @@ code {
   .panel {
     padding: 20px;
     border-right: 0;
-  }
-
-  #harmonies {
-    grid-template-columns: 1fr 1fr;
   }
 }
