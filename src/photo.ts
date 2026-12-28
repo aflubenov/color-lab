@@ -47,7 +47,7 @@ function textColorOn(hex: string): string {
 
 /** One photo color: its dot on the wheel and its row in the list. */
 function createColor(rgb: Rgb, number: number) {
-  // Dragging changes the point (hue and saturation); the photo's brightness is kept.
+  // Dragging the dot changes the point (hue and saturation); the slider changes the value (brightness).
   let { point, value } = locateColor(rgb);
 
   const dot = svg("g", { class: "photo-dot", tabindex: 0, role: "group" });
@@ -66,7 +66,12 @@ function createColor(rgb: Rgb, number: number) {
   label.placeholder = "Add a label";
   label.setAttribute("aria-label", `Label for color ${number}`);
   const code = document.createElement("code");
-  row.append(chip, label, code);
+  const brightness = document.createElement("input");
+  brightness.type = "range";
+  brightness.max = "255"; // Same steps as a color channel, so the photo's brightness fits exactly.
+  brightness.value = String(Math.round(value * 255));
+  brightness.setAttribute("aria-label", `Brightness of color ${number}`);
+  row.append(chip, label, code, brightness);
 
   const update = () => {
     const color = colorAt(point, value);
@@ -88,6 +93,8 @@ function createColor(rgb: Rgb, number: number) {
     chip.style.background = color;
     chip.style.color = textColor;
     code.textContent = color;
+    brightness.style.setProperty("--brightest", colorAt(point));
+    brightness.setAttribute("aria-valuetext", `${Math.round(value * 100)}%`);
   };
   const moveTo = ({ x, y }: Point) => {
     const overshoot = Math.max(1, Math.hypot(x, y));
@@ -107,6 +114,10 @@ function createColor(rgb: Rgb, number: number) {
     ArrowDown: step(0, 0.02),
   });
   label.addEventListener("input", update);
+  brightness.addEventListener("input", () => {
+    value = brightness.valueAsNumber / 255;
+    update();
+  });
 
   update();
   return { dot, row };
@@ -148,7 +159,8 @@ export function setUpPhoto() {
     dots.replaceChildren(...colors.map(({ dot }) => dot));
     list.replaceChildren(...colors.map(({ row }) => row));
     button.textContent = "Change photo";
-    hint.textContent = "Drag a numbered dot to change its color. Its label stays.";
+    hint.textContent = 
+      "Drag a numbered dot to change its hue and saturation. Use its slider to change the brightness.";
   }
 
   new ResizeObserver(([{ contentRect }]) => {
