@@ -26,7 +26,10 @@
           <p id="photo-hint" class="hint" role="status">
             Get 6 random colors from a photo. It stays on your device.
           </p>
-          <img id="photo-preview" alt="Your photo" hidden />
+          <div id="photo-frame" hidden>
+            <img id="photo-preview" alt="Your photo" draggable="false" />
+            <div id="photo-spots"></div>
+          </div>
           <ol id="photo-colors" aria-label="Photo colors"></ol>
         </details>
       </section>

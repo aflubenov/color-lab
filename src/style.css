@@ -151,12 +151,70 @@ code {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: 16px;
   border-radius: 4px;
 }
 
-#photo-preview[hidden] {
-  display: none;
+#photo-frame {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+/* A square is selected: clicks go to the photo, even where there is already a dot. */
+#photo-frame.picking {
+  cursor: crosshair;
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.picking .marker {
+  pointer-events: none;
+}
+
+#photo-spots {
+  position: absolute;
+  inset: 0;
+}
+
+.marker {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.marker-number {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #111;
+}
+
+.marker.selected .marker-number,
+.marker:focus-visible .marker-number {
+  box-shadow: 0 0 0 4px #111;
+}
+
+.marker-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
+  color: #111;
+  font-size: 14px;
+  white-space: nowrap;
+  -webkit-text-stroke: 4px #fff;
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+/* On the side facing the photo's center, so the text doesn't run off the edge. */
+.marker-label.before {
+  right: calc(100% + 6px);
+  left: auto;
 }
 
 #photo-colors {
@@ -178,8 +236,16 @@ code {
   display: grid;
   place-items: center;
   height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 4px;
   font-weight: 600;
+}
+
+.number[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 5px var(--text);
 }
 
 #photo-colors input[type="text"] {
@@ -278,7 +344,8 @@ code {
 
 .body,
 .handle,
-.photo-dot {
+.photo-dot,
+.marker {
   cursor: grab;
   touch-action: none;
   outline: none;
@@ -357,6 +424,7 @@ code {
   paint-order: stroke;
 }
 
+.photo-dot.selected .rim,
 .photo-dot:focus-visible .rim {
   stroke-width: 12px;
 }
