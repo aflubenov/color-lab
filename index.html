@@ -17,7 +17,13 @@
           <div id="harmonies" role="group" aria-labelledby="harmonies-label"></div>
           <p id="hint" class="hint"></p>
           <ul id="swatches" aria-label="Harmony colors"></ul>
-          <button id="reset" type="button" hidden>Reset position</button>
+          <div class="actions">
+            <button id="reset" type="button" hidden>Reset position</button>
+            <!-- Enabled once there are photo colors. autocomplete="off" stops Firefox from restoring the enabled state on reload. -->
+            <button id="variations" type="button" lang="es" autocomplete="off" disabled>
+              Calcular variaciones
+            </button>
+          </div>
         </details>
         <details name="tools">
           <summary><h2>Photo colors</h2></summary>

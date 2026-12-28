@@ -102,8 +102,13 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover:enabled {
   border-color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 button[aria-pressed="true"] {
@@ -120,6 +125,12 @@ button[aria-pressed="true"] {
   margin: 20px 0;
   color: var(--muted);
   line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 #swatches {

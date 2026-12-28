@@ -264,6 +264,7 @@ export function setUpPhoto() {
     dots.replaceChildren(...colors.map(({ dot }) => dot));
     list.replaceChildren(...colors.map(({ row }) => row));
     button.textContent = "Change photo";
+    byId<HTMLButtonElement>("variations").disabled = false;
     hint.textContent =
       "To pick a color again, click its numbered square and then the photo, or drag its dot on the photo. Moving a dot on the wheel removes it from the photo.";
   }
