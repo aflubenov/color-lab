@@ -1,28 +1,50 @@
 import "./style.css";
+import { drawArrows } from "./arrows";
 import {
   HARMONIES,
   angleOf,
   clampCenter,
   clampSize,
   colorAt,
+  nearestPoint,
   placeNodes,
   type Harmony,
   type Placement,
   type Point,
 } from "./harmony";
 import { setUpPhoto } from "./photo";
-import { SCALE, byId, draggable, onKeys, setPosition, svg } from "./wheel";
+import { HANDLE_RADIUS, SCALE, byId, draggable, onKeys, setPosition, svg } from "./wheel";
 
 const harmonyButtons = byId<HTMLDivElement>("harmonies");
 const hint = byId<HTMLParagraphElement>("hint");
 const swatches = byId<HTMLUListElement>("swatches");
+const variations = byId<HTMLButtonElement>("variations");
 const diagram = byId<SVGGElement>("diagram");
 const reset = byId<HTMLButtonElement>("reset");
 const initialPlacement = (): Placement => ({ rotation: 0, center: { x: 0, y: 0 }, size: 0.7 });
 let placement = initialPlacement();
 let active: Harmony | null = null;
+/** Where the selected harmony's colors are on the wheel; empty when none is selected. */
+let harmonyPoints: Point[] = [];
+let showVariations = false;
 /** Repositions the elements of the current diagram. */
 let update = () => {};
+
+const getPhotoPoints = setUpPhoto(updateVariations);
+
+/** Points an arrow from each photo color to the nearest color of the harmony. */
+function updateVariations() {
+  const photoPoints = getPhotoPoints();
+  const ready = photoPoints.length > 0 && harmonyPoints.length > 0;
+  showVariations &&= ready;
+  variations.disabled = !ready;
+  variations.setAttribute("aria-pressed", String(showVariations));
+  drawArrows(
+    showVariations
+      ? photoPoints.map((from) => ({ from, to: nearestPoint(from, harmonyPoints) }))
+      : [],
+  );
+}
 
 function moveTo(center: Point) {
   placement.center = clampCenter(center, placement.size);
@@ -56,7 +78,7 @@ function drawDiagram(harmony: Harmony) {
   const handles = harmony.nodes.map((_, i) =>
     svg("circle", {
       class: "handle",
-      r: 6,
+      r: HANDLE_RADIUS,
       tabindex: 0,
       role: "slider",
       "aria-label": `Color ${i + 1}. Left and right rotate, up and down change saturation.`,
@@ -112,6 +134,7 @@ function drawDiagram(harmony: Harmony) {
 
   update = () => {
     const points = placeNodes(harmony, placement);
+    harmonyPoints = points;
     const corners = harmony.throughCenter ? [placement.center, ...points] : points;
     const path = `M${corners.map((p) => `${p.x * SCALE} ${p.y * SCALE}`).join("L")}Z`;
     for (const element of [hitArea, halo, outline]) element.setAttribute("d", path);
@@ -128,6 +151,7 @@ function drawDiagram(harmony: Harmony) {
       swatchItems[i].chip.style.background = color;
       swatchItems[i].label.textContent = color;
     });
+    updateVariations();
   };
   update();
 }
@@ -147,6 +171,8 @@ function select(harmony: Harmony | null) {
     update = () => {};
     diagram.replaceChildren();
     swatches.replaceChildren();
+    harmonyPoints = [];
+    updateVariations();
   }
 }
 
@@ -164,5 +190,9 @@ reset.addEventListener("click", () => {
   update();
 });
 
+variations.addEventListener("click", () => {
+  showVariations = !showVariations;
+  updateVariations();
+});
+
 select(null);
-setUpPhoto();

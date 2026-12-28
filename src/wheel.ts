@@ -7,6 +7,10 @@ export const overlay = byId<SVGSVGElement>("overlay");
 /** SVG units per wheel radius; matches the overlay's viewBox. */
 export const SCALE = 100;
 
+/** Dot sizes in SVG units. */
+export const HANDLE_RADIUS = 6;
+export const PHOTO_DOT_RADIUS = 5.5;
+
 export function svg<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attributes: Record<string, string | number>,

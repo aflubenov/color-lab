@@ -19,7 +19,7 @@
           <ul id="swatches" aria-label="Harmony colors"></ul>
           <div class="actions">
             <button id="reset" type="button" hidden>Reset position</button>
-            <!-- Enabled once there are photo colors. autocomplete="off" stops Firefox from restoring the enabled state on reload. -->
+            <!-- Enabled when there are photo colors and a harmony is selected. autocomplete="off" stops Firefox from restoring the enabled state on reload. -->
             <button id="variations" type="button" lang="es" autocomplete="off" disabled>
               Calcular variaciones
             </button>
@@ -43,6 +43,7 @@
         <div class="wheel">
           <svg id="overlay" viewBox="-100 -100 200 200">
             <g id="diagram"></g>
+            <g id="arrows"></g>
             <g id="photo-dots"></g>
           </svg>
         </div>

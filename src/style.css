@@ -402,6 +402,15 @@ code {
   stroke-width: 3px;
 }
 
+.arrow {
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
 .photo-dot circle {
   stroke: #fff;
   stroke-width: 3px;

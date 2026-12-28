@@ -1,12 +1,11 @@
 import { colorAt, locateColor, type Point, type Rgb } from "./harmony";
-import { SCALE, byId, draggable, onKeys, overlay, svg } from "./wheel";
+import { PHOTO_DOT_RADIUS, SCALE, byId, draggable, onKeys, overlay, svg } from "./wheel";
 
 const COLOR_COUNT = 6;
 /** Photos are shrunk to this before sampling, which also averages out noise. */
 const SAMPLE_SIZE = 200;
 /** Longer labels are shortened next to the dots; the list shows them in full. */
 const MAX_DOT_LABEL = 18;
-const DOT_RADIUS = 5.5;
 
 /** The photo's color at a spot (0-1 across and down), or null where the photo is transparent. */
 function sample({ data, width, height }: ImageData, spot: Point): Rgb | null {
@@ -68,16 +67,22 @@ function photoPosition(event: MouseEvent): Point {
 type PhotoColor = ReturnType<typeof createColor>;
 
 /** One photo color: its dot on the wheel, its marker on the photo and its row in the list. */
-function createColor(photo: ImageData, spot: Point, rgb: Rgb, number: number) {
+function createColor(
+  photo: ImageData,
+  spot: Point,
+  rgb: Rgb,
+  number: number,
+  onChange: () => void,
+) {
   // Dragging the dot changes the point (hue and saturation); the slider changes the value (brightness).
   let { point, value } = locateColor(rgb);
 
   const dot = svg("g", { class: "photo-dot", tabindex: 0, role: "group" });
-  const fill = svg("circle", { r: DOT_RADIUS });
+  const fill = svg("circle", { r: PHOTO_DOT_RADIUS });
   const dotNumber = svg("text", { class: "dot-number" });
   const dotLabel = svg("text", { class: "dot-label" });
   dotNumber.textContent = String(number);
-  dot.append(svg("circle", { class: "rim", r: DOT_RADIUS }), fill, dotNumber, dotLabel);
+  dot.append(svg("circle", { class: "rim", r: PHOTO_DOT_RADIUS }), fill, dotNumber, dotLabel);
 
   const marker = document.createElement("div");
   marker.className = "marker";
@@ -120,7 +125,7 @@ function createColor(photo: ImageData, spot: Point, rgb: Rgb, number: number) {
     dotLabel.textContent = shortName;
     // On the side facing the wheel's center, so the text doesn't run off the edge.
     const side = point.x > 0 ? -1 : 1;
-    dotLabel.setAttribute("x", String(side * (DOT_RADIUS + 3)));
+    dotLabel.setAttribute("x", String(side * (PHOTO_DOT_RADIUS + 3)));
     dotLabel.setAttribute("text-anchor", side > 0 ? "start" : "end");
     fill.style.fill = color;
     marker.style.left = `${spot.x * 100}%`;
@@ -144,6 +149,7 @@ function createColor(photo: ImageData, spot: Point, rgb: Rgb, number: number) {
     brightness.value = String(Math.round(value * 255));
     brightness.style.setProperty("--brightest", colorAt(point));
     brightness.setAttribute("aria-valuetext", `${Math.round(value * 100)}%`);
+    onChange();
   };
   const moveTo = ({ x, y }: Point) => {
     const overshoot = Math.max(1, Math.hypot(x, y));
@@ -203,10 +209,11 @@ function createColor(photo: ImageData, spot: Point, rgb: Rgb, number: number) {
 
   setSelected(false);
   update();
-  return { dot, marker, row, chip, moveMarkerTo, setSelected };
+  return { dot, marker, row, chip, moveMarkerTo, setSelected, getPoint: () => point };
 }
 
-export function setUpPhoto() {
+/** Returns a function that gives the current wheel positions of the photo colors, if any. */
+export function setUpPhoto(onChange: () => void): () => Point[] {
   const button = byId<HTMLButtonElement>("photo-button");
   const input = byId<HTMLInputElement>("photo-input");
   const hint = byId<HTMLParagraphElement>("photo-hint");
@@ -215,6 +222,7 @@ export function setUpPhoto() {
   const markers = byId<HTMLDivElement>("photo-spots");
   const frame = byId<HTMLDivElement>("photo-frame");
   let latestFile: File | undefined;
+  let colors: PhotoColor[] = [];
   /** The color whose square was clicked; the next click on the photo replaces it. */
   let selected: PhotoColor | null = null;
 
@@ -256,7 +264,9 @@ export function setUpPhoto() {
     select(null);
 
     const source = photo;
-    const colors = picks.map(({ spot, rgb }, i) => createColor(source, spot, rgb, i + 1));
+    colors = picks.map(({ spot, rgb }, i) =>
+      createColor(source, spot, rgb, i + 1, onChange),
+    );
     for (const color of colors) {
       color.chip.addEventListener("click", () => select(selected === color ? null : color));
     }
@@ -264,9 +274,9 @@ export function setUpPhoto() {
     dots.replaceChildren(...colors.map(({ dot }) => dot));
     list.replaceChildren(...colors.map(({ row }) => row));
     button.textContent = "Change photo";
-    byId<HTMLButtonElement>("variations").disabled = false;
     hint.textContent =
       "To pick a color again, click its numbered square and then the photo, or drag its dot on the photo. Moving a dot on the wheel removes it from the photo.";
+    onChange();
   }
 
   frame.addEventListener("click", (event) => {
@@ -288,4 +298,6 @@ export function setUpPhoto() {
     input.value = ""; // So choosing the same photo again picks new colors.
     if (file) void load(file);
   });
+
+  return () => colors.map((color) => color.getPoint());
 }

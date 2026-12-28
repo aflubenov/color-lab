@@ -64,6 +64,12 @@ export function clampSize(size: number, center: Point): number {
   return Math.max(MIN_SIZE, Math.min(size, 1 - Math.hypot(center.x, center.y)));
 }
 
+/** The closest of `points` to `from`, in a straight line across the wheel. */
+export function nearestPoint(from: Point, points: Point[]): Point {
+  const distance = (p: Point) => Math.hypot(p.x - from.x, p.y - from.y);
+  return points.reduce((best, p) => (distance(p) < distance(best) ? p : best));
+}
+
 /** Clockwise angle in degrees from straight up. */
 export function angleOf(p: Point): number {
   return (Math.atan2(p.x, -p.y) * 180) / Math.PI;
